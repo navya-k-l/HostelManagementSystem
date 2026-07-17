@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | SJBIT Hostel Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="header">
+    <div class="logo">
+      <img src="image.png" alt="SJBIT Logo">
+      <h1>SJB INSTITUTE OF TECHNOLOGY</h1>
+    </div>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="#">Hostel Info</a>
+      <a href="#">Facilities</a>
+      <a href="#">Rules</a>
+      <a href="#">Contact</a>
+    </nav>
+  </header>
+
+  <section class="form-section">
+    <div class="form-container">
+      <h2>Create an Account</h2>
+      <form id="registerForm">
+        <label for="regRole">Select Role:</label>
+        <select id="regRole" required>
+          <option value="">-- Choose Role --</option>
+          <option value="student">Student</option>
+          <option value="warden">Warden</option>
+          <option value="admin">Admin</option>
+        </select>
+
+        <label for="regFullName">Full Name:</label>
+        <input type="text" id="regFullName" placeholder="Enter full name" required>
+
+        <label for="regUsername">Username:</label>
+        <input type="text" id="regUsername" placeholder="Enter username" required>
+
+        <label for="regEmail">Email:</label>
+        <input type="email" id="regEmail" placeholder="Enter email" required>
+
+        <label for="regPhone">Phone:</label>
+        <input type="tel" id="regPhone" placeholder="Enter phone number" required>
+
+        <label for="regDepartment">Department:</label>
+        <input type="text" id="regDepartment" placeholder="Enter department" required>
+
+        <label for="regPassword">Password:</label>
+        <input type="password" id="regPassword" placeholder="Enter password" required>
+
+        <button type="submit" class="btn">Register</button>
+
+        <p class="redirect">Already have an account? <a href="login.html">Login here</a></p>
+      </form>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <p><strong>SJB Institute of Technology</strong> | Kengeri, Bengaluru - 560060</p>
+      <p>© 2025 SJBIT Hostel Management Portal. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+const jwt = require('jsonwebtoken');
+const JWT_SECRET = 'sjbit-hostel-secret-2025';
+
+const authenticateToken = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({ error: 'Access token required' });
+  }
+
+  jwt.verify(token, JWT_SECRET, (err, user) => {
+    if (err) {
+      return res.status(403).json({ error: 'Invalid or expired token' });
+    }
+    req.user = user;
+    next();
+  });
+};
+
+const generateToken = (user) => {
+  return jwt.sign(
+    { 
+      id: user.id, 
+      username: user.username, 
+      role: user.role,
+      full_name: user.full_name,
+      usn_number: user.usn_number
+    }, 
+    JWT_SECRET, 
+    { expiresIn: '24h' }
+  );
+};
+
+const hashPassword = (password) => {
+  return require('bcryptjs').hashSync(password, 10);
+};
+
+const comparePassword = (password, hash) => {
+  return require('bcryptjs').compareSync(password, hash);
+};
+
+module.exports = { authenticateToken, generateToken, hashPassword, comparePassword, JWT_SECRET };

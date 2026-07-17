@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard | SJBIT Hostel Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .stat-number {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #ff7b00;
+      margin-bottom: 10px;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .data-section {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    .data-table th, .data-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    .data-table th {
+      background: #f5f5f5;
+      font-weight: 600;
+    }
+    .btn {
+      background: #ff7b00;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 2px;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    .btn:hover {
+      background: #e86e00;
+    }
+    .btn-small {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+    .btn-success { background: #4caf50; }
+    .btn-danger { background: #f44336; }
+    .btn-info { background: #2196f3; }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+    }
+    .profile-photo {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ff7b00;
+      margin-bottom: 20px;
+    }
+    .photo-upload {
+      text-align: center;
+      margin: 20px 0;
+    }
+    .user-info {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    .user-info h3 {
+      color: #ff7b00;
+      margin-bottom: 15px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+    .info-item {
+      margin-bottom: 10px;
+    }
+    .info-label {
+      font-weight: 600;
+      color: #555;
+    }
+    .info-value {
+      color: #333;
+    }
+    .status-pending { color: #ff9800; font-weight: bold; }
+    .status-approved { color: #4caf50; font-weight: bold; }
+    .status-rejected { color: #f44336; font-weight: bold; }
+    .status-resolved { color: #4caf50; font-weight: bold; }
+    .status-in_progress { color: #2196f3; font-weight: bold; }
+    .status-paid { color: #4caf50; font-weight: bold; }
+    .status-overdue { color: #f44336; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <img src="image.png" alt="SJBIT Logo">
+      <h1>SJBIT Hostel Portal</h1>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="#" class="active">Dashboard</a>
+      <a href="#" onclick="logout()">Logout</a>
+    </nav>
+  </header>
+
+  <main class="dashboard-container">
+    <aside class="sidebar">
+      <h2>Student Panel</h2>
+      <ul>
+        <li><a href="#" onclick="showSection('profile')">View Profile</a></li>
+        <li><a href="#" onclick="showSection('update-profile')">Update Profile</a></li>
+        <li><a href="#" onclick="showSection('fees')">Pay Hostel Fees</a></li>
+        <li><a href="#" onclick="showSection('complaints')">Submit Complaint</a></li>
+        <li><a href="#" onclick="showSection('leave')">Apply for Leave</a></li>
+        <li><a href="#" onclick="showSection('attendance')">Attendance</a></li>
+      </ul>
+    </aside>
+
+    <section class="dashboard-content">
+      <h2 id="welcome-message">Welcome, Student!</h2>
+      <p id="usn-display">Manage your hostel activities from here.</p>
+      
+      <!-- Dynamic Content Area -->
+      <div id="dynamic-content">
+        <!-- Content will be loaded here based on sidebar selection -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Complaint Modal -->
+  <div id="complaintModal" class="modal">
+    <div class="modal-content">
+      <h3>Submit Complaint</h3>
+      <form id="complaintForm">
+        <div class="form-group">
+          <label>Title:</label>
+          <input type="text" id="complaintTitle" required>
+        </div>
+        <div class="form-group">
+          <label>Category:</label>
+          <select id="complaintCategory" required>
+            <option value="">Select Category</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="cleanliness">Cleanliness</option>
+            <option value="electricity">Electricity</option>
+            <option value="water">Water Supply</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Description:</label>
+          <textarea id="complaintDescription" required rows="4"></textarea>
+        </div>
+        <div class="action-buttons">
+          <button type="submit" class="btn">Submit</button>
+          <button type="button" class="btn btn-danger" onclick="closeModal('complaintModal')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Leave Application Modal -->
+  <div id="leaveModal" class="modal">
+    <div class="modal-content">
+      <h3>Apply for Leave</h3>
+      <form id="leaveForm">
+        <div class="form-group">
+          <label>Reason:</label>
+          <textarea id="leaveReason" required rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Start Date:</label>
+          <input type="date" id="leaveStartDate" required>
+        </div>
+        <div class="form-group">
+          <label>End Date:</label>
+          <input type="date" id="leaveEndDate" required>
+        </div>
+        <div class="form-group">
+          <label>Emergency Contact:</label>
+          <input type="text" id="emergencyContact" required>
+        </div>
+        <div class="action-buttons">
+          <button type="submit" class="btn">Submit</button>
+          <button type="button" class="btn btn-danger" onclick="closeModal('leaveModal')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Update Profile Modal -->
+  <div id="updateProfileModal" class="modal">
+    <div class="modal-content">
+      <h3>Update Profile</h3>
+      <form id="updateProfileForm">
+        <div class="photo-upload">
+          <img id="profilePhotoPreview" src="" alt="Profile Photo" class="profile-photo" style="display: none;">
+          <input type="file" id="profilePhoto" accept="image/*" onchange="previewImage(this)">
+          <small>Upload your profile photo (optional)</small>
+        </div>
+        <div class="form-group">
+          <label>Phone:</label>
+          <input type="tel" id="updatePhone" required>
+        </div>
+        <div class="form-group">
+          <label>Guardian Name:</label>
+          <input type="text" id="updateGuardianName">
+        </div>
+        <div class="form-group">
+          <label>Guardian Phone:</label>
+          <input type="tel" id="updateGuardianPhone">
+        </div>
+        <div class="form-group">
+          <label>Address:</label>
+          <textarea id="updateAddress" rows="3"></textarea>
+        </div>
+        <div class="action-buttons">
+          <button type="submit" class="btn">Update Profile</button>
+          <button type="button" class="btn btn-danger" onclick="closeModal('updateProfileModal')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 SJBIT Hostel Portal | All Rights Reserved</p>
+  </footer>
+
+  <script>
+    // Student Dashboard JavaScript
+    const API_BASE = 'http://localhost:3000/api';
+    
+    // Utility functions
+    const getToken = () => localStorage.getItem('token');
+    const getCurrentUser = () => JSON.parse(localStorage.getItem('currentUser'));
+    
+    // Authentication check
+    if (!getToken() || !getCurrentUser() || getCurrentUser().role !== 'student') {
+      window.location.href = 'login.html';
+    }
+
+    let currentUser = getCurrentUser();
+
+    // Initialize dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('welcome-message').textContent = `Welcome, ${currentUser.full_name || 'Student'}!`;
+      if (currentUser.usn_number) {
+        document.getElementById('usn-display').textContent = `USN: ${currentUser.usn_number}`;
+      } else {
+        document.getElementById('usn-display').textContent = `USN: Not assigned`;
+      }
+      
+      // Setup event listeners
+      setupEventListeners();
+      
+      // Load profile by default
+      showSection('profile');
+    });
+
+    function setupEventListeners() {
+      // Complaint form
+      document.getElementById('complaintForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await submitComplaint();
+      });
+
+      // Leave form
+      document.getElementById('leaveForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await submitLeaveRequest();
+      });
+
+      // Update profile form
+      document.getElementById('updateProfileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await updateProfile();
+      });
+    }
+
+    // Main function to show different sections
+    function showSection(section) {
+      console.log('Showing section:', section);
+      const content = document.getElementById('dynamic-content');
+      
+      switch(section) {
+        case 'profile':
+          loadProfile();
+          break;
+        case 'update-profile':
+          showUpdateProfileForm();
+          break;
+        case 'fees':
+          loadFees();
+          break;
+        case 'complaints':
+          loadComplaints();
+          break;
+        case 'leave':
+          loadLeaveRequests();
+          break;
+        case 'attendance':
+          loadAttendance();
+          break;
+        default:
+          loadProfile();
+      }
+    }
+
+    async function loadProfile() {
+      const content = document.getElementById('dynamic-content');
+      content.innerHTML = `<div class="data-section"><h3>Loading Profile...</h3></div>`;
+      
+      try {
+        const response = await fetch(`${API_BASE}/student/profile`, {
+          headers: { 
+            'Authorization': `Bearer ${getToken()}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to load profile');
+        }
+
+        const profile = data.profile;
+        
+        content.innerHTML = `
+          <div class="user-info">
+            <h3>Student Profile</h3>
+            <div class="photo-upload">
+              <img src="${profile.photo || 'https://via.placeholder.com/150'}" alt="Profile Photo" class="profile-photo">
+            </div>
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">Full Name:</span>
+                <div class="info-value">${profile.full_name}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">USN Number:</span>
+                <div class="info-value">${profile.usn_number || 'Not assigned'}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Roll Number:</span>
+                <div class="info-value">${profile.roll_number || 'Not assigned'}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Room Number:</span>
+                <div class="info-value">${profile.room_number || 'Not assigned'}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Email:</span>
+                <div class="info-value">${profile.email}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Phone:</span>
+                <div class="info-value">${profile.phone || 'Not provided'}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Department:</span>
+                <div class="info-value">${profile.department || 'Not provided'}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Guardian Name:</span>
+                <div class="info-value">${profile.guardian_name || 'Not provided'}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Guardian Phone:</span>
+                <div class="info-value">${profile.guardian_phone || 'Not provided'}</div>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Address:</span>
+                <div class="info-value">${profile.address || 'Not provided'}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (error) {
+        content.innerHTML = `<div class="data-section"><h3>Error loading profile</h3><p>${error.message}</p></div>`;
+      }
+    }
+
+    function showUpdateProfileForm() {
+      const content = document.getElementById('dynamic-content');
+      content.innerHTML = `
+        <div class="data-section">
+          <h3>Update Profile</h3>
+          <p>Update your personal information.</p>
+          <button class="btn" onclick="showModal('updateProfileModal')">Update Profile</button>
+        </div>
+      `;
+    }
+
+    async function loadFees() {
+      const content = document.getElementById('dynamic-content');
+      content.innerHTML = `<div class="data-section"><h3>Loading Fees...</h3></div>`;
+      
+      try {
+        const response = await fetch(`${API_BASE}/student/fees`, {
+          headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch fees');
+        }
+        
+        const fees = await response.json();
+        console.log('💰 Loaded fees:', fees);
+        
+        content.innerHTML = `
+          <div class="data-section">
+            <h3>Fee Management</h3>
+            ${fees.length > 0 ? `
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Amount (₹)</th>
+                    <th>Due Date</th>
+                    <th>Semester</th>
+                    <th>Status</th>
+                    <th>Paid Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${fees.map(fee => `
+                    <tr>
+                      <td>₹${fee.amount}</td>
+                      <td>${new Date(fee.due_date).toLocaleDateString()}</td>
+                      <td>${fee.semester || 'N/A'}</td>
+                      <td class="status-${fee.status}">${fee.status.toUpperCase()}</td>
+                      <td>${fee.paid_date ? new Date(fee.paid_date).toLocaleDateString() : 'Not Paid'}</td>
+                      <td>
+                        ${fee.status === 'pending' ? `
+                          <button class="btn btn-small btn-success" onclick="payFee(${fee.id})">Pay Now</button>
+                        ` : ''}
+                        ${fee.status === 'paid' ? `
+                          <span class="status-paid">PAID</span>
+                        ` : ''}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            ` : '<div class="empty-state"><p>No fees found. Fees will be assigned by admin.</p></div>'}
+          </div>
+        `;
+      } catch (error) {
+        console.error('❌ Error loading fees:', error);
+        content.innerHTML = `<div class="data-section"><h3>Error loading fees</h3><p>${error.message}</p></div>`;
+      }
+    }
+
+    async function loadComplaints() {
+      const content = document.getElementById('dynamic-content');
+      content.innerHTML = `
+        <div class="data-section">
+          <h3>Submit Complaint</h3>
+          <p>Report any issues or problems you're facing in the hostel.</p>
+          <button class="btn" onclick="showModal('complaintModal')">Submit New Complaint</button>
+          
+          <div style="margin-top: 30px;">
+            <h4>Your Previous Complaints</h4>
+            <div id="complaints-list">
+              Loading complaints...
+            </div>
+          </div>
+        </div>
+      `;
+      
+      try {
+        const response = await fetch(`${API_BASE}/student/complaints`, {
+          headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        
+        if (response.ok) {
+          const complaints = await response.json();
+          const complaintsList = document.getElementById('complaints-list');
+          
+          if (complaints.length > 0) {
+            complaintsList.innerHTML = `
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${complaints.map(complaint => `
+                    <tr>
+                      <td>${complaint.title}</td>
+                      <td>${complaint.category}</td>
+                      <td class="status-${complaint.status}">${complaint.status.replace('_', ' ').toUpperCase()}</td>
+                      <td>${new Date(complaint.created_at).toLocaleDateString()}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            `;
+          } else {
+            complaintsList.innerHTML = '<p>No complaints submitted yet.</p>';
+          }
+        }
+      } catch (error) {
+        document.getElementById('complaints-list').innerHTML = '<p>Error loading complaints.</p>';
+      }
+    }
+
+    async function loadLeaveRequests() {
+      const content = document.getElementById('dynamic-content');
+      content.innerHTML = `
+        <div class="data-section">
+          <h3>Apply for Leave</h3>
+          <p>Submit leave application for going home or other purposes.</p>
+          <button class="btn" onclick="showModal('leaveModal')">Apply for Leave</button>
+          
+          <div style="margin-top: 30px;">
+            <h4>Your Leave Applications</h4>
+            <div id="leave-requests-list">
+              Loading leave requests...
+            </div>
+          </div>
+        </div>
+      `;
+      
+      try {
+        const response = await fetch(`${API_BASE}/student/leave-requests`, {
+          headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        
+        if (response.ok) {
+          const leaveRequests = await response.json();
+          const leaveList = document.getElementById('leave-requests-list');
+          
+          if (leaveRequests.length > 0) {
+            leaveList.innerHTML = `
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Reason</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th>Applied On</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${leaveRequests.map(request => `
+                    <tr>
+                      <td>${request.reason}</td>
+                      <td>${new Date(request.start_date).toLocaleDateString()}</td>
+                      <td>${new Date(request.end_date).toLocaleDateString()}</td>
+                      <td class="status-${request.status}">${request.status.toUpperCase()}</td>
+                      <td>${new Date(request.created_at).toLocaleDateString()}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            `;
+          } else {
+            leaveList.innerHTML = '<p>No leave requests submitted yet.</p>';
+          }
+        }
+      } catch (error) {
+        document.getElementById('leave-requests-list').innerHTML = '<p>Error loading leave requests.</p>';
+      }
+    }
+
+    async function loadAttendance() {
+      const content = document.getElementById('dynamic-content');
+      content.innerHTML = `<div class="data-section"><h3>Loading Attendance...</h3></div>`;
+      
+      try {
+        const response = await fetch(`${API_BASE}/student/attendance`, {
+          headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch attendance');
+        }
+        
+        const attendance = await response.json();
+        console.log('📊 Loaded attendance records:', attendance);
+        
+        content.innerHTML = `
+          <div class="data-section">
+            <h3>Your Attendance</h3>
+            ${attendance.length > 0 ? `
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${attendance.map(record => `
+                    <tr>
+                      <td>${new Date(record.date).toLocaleDateString()}</td>
+                      <td class="status-${record.status}">${record.status.toUpperCase()}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            ` : '<div class="empty-state"><p>No attendance records found. Attendance will be marked by warden.</p></div>'}
+          </div>
+        `;
+      } catch (error) {
+        console.error('❌ Error loading attendance:', error);
+        content.innerHTML = `<div class="data-section"><h3>Error loading attendance</h3><p>${error.message}</p></div>`;
+      }
+    }
+
+    async function submitComplaint() {
+      const title = document.getElementById('complaintTitle').value;
+      const category = document.getElementById('complaintCategory').value;
+      const description = document.getElementById('complaintDescription').value;
+      
+      try {
+        const response = await fetch(`${API_BASE}/student/complaint`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getToken()}`
+          },
+          body: JSON.stringify({ title, description, category })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          alert('Complaint submitted successfully!');
+          closeModal('complaintModal');
+          document.getElementById('complaintForm').reset();
+          loadComplaints();
+        } else {
+          alert(data.error || 'Failed to submit complaint!');
+        }
+      } catch (error) {
+        alert('Error submitting complaint! Please try again.');
+      }
+    }
+
+    async function submitLeaveRequest() {
+      const reason = document.getElementById('leaveReason').value;
+      const startDate = document.getElementById('leaveStartDate').value;
+      const endDate = document.getElementById('leaveEndDate').value;
+      const emergencyContact = document.getElementById('emergencyContact').value;
+      
+      try {
+        const response = await fetch(`${API_BASE}/student/leave-request`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getToken()}`
+          },
+          body: JSON.stringify({ reason, startDate, endDate, emergencyContact })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          alert('Leave request submitted successfully!');
+          closeModal('leaveModal');
+          document.getElementById('leaveForm').reset();
+          loadLeaveRequests();
+        } else {
+          alert(data.error || 'Failed to submit leave request!');
+        }
+      } catch (error) {
+        alert('Error submitting leave request! Please try again.');
+      }
+    }
+
+    async function updateProfile() {
+      const phone = document.getElementById('updatePhone').value;
+      const guardianName = document.getElementById('updateGuardianName').value;
+      const guardianPhone = document.getElementById('updateGuardianPhone').value;
+      const address = document.getElementById('updateAddress').value;
+      
+      // Handle photo upload
+      const photoFile = document.getElementById('profilePhoto').files[0];
+      let photoUrl = '';
+      
+      if (photoFile) {
+        // Convert to base64 for demo
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          photoUrl = e.target.result;
+          updateProfileData(phone, guardianName, guardianPhone, address, photoUrl);
+        };
+        reader.readAsDataURL(photoFile);
+      } else {
+        updateProfileData(phone, guardianName, guardianPhone, address, '');
+      }
+    }
+
+      async function updateProfileData(phone, guardianName, guardianPhone, address, photo) {
+      try {
+        console.log('🔄 Updating profile with photo data:', photo ? 'Photo provided' : 'No photo');
+        
+        // If photo is too large, compress it
+        let processedPhoto = photo;
+        if (photo && photo.length > 1000000) { // If larger than 1MB
+          console.log('📸 Compressing large photo...');
+          // Simple compression by reducing quality (in a real app, you'd use proper compression)
+          processedPhoto = await compressImage(photo);
+        }
+
+        const response = await fetch(`${API_BASE}/student/profile`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getToken()}`
+          },
+          body: JSON.stringify({ 
+            phone, 
+            guardian_name: guardianName, 
+            guardian_phone: guardianPhone, 
+            address, 
+            photo: processedPhoto 
+          })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          alert('Profile updated successfully!');
+          closeModal('updateProfileModal');
+          document.getElementById('updateProfileForm').reset();
+          loadProfile();
+        } else {
+          alert(data.error || 'Failed to update profile!');
+        }
+      } catch (error) {
+        console.error('❌ Error updating profile:', error);
+        alert('Error updating profile! Please try again.');
+      }
+    }
+
+    // Helper function to compress image
+    function compressImage(base64String) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          
+          // Set canvas size to reduce dimensions
+          const maxWidth = 300;
+          const maxHeight = 300;
+          let width = img.width;
+          let height = img.height;
+          
+          if (width > height) {
+            if (width > maxWidth) {
+              height *= maxWidth / width;
+              width = maxWidth;
+            }
+          } else {
+            if (height > maxHeight) {
+              width *= maxHeight / height;
+              height = maxHeight;
+            }
+          }
+          
+          canvas.width = width;
+          canvas.height = height;
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          // Get compressed base64
+          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+          resolve(compressedBase64);
+        };
+        img.src = base64String;
+      });
+    }
+
+    async function payFee(feeId) {
+      const paymentMethod = prompt('Enter payment method (UPI/Card/Net Banking):');
+      const transactionId = prompt('Enter transaction ID:');
+      
+      if (paymentMethod && transactionId) {
+        try {
+          const response = await fetch(`${API_BASE}/student/pay-fee`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${getToken()}`
+            },
+            body: JSON.stringify({ fee_id: feeId, payment_method: paymentMethod, transaction_id: transactionId })
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            alert('Payment successful!');
+            loadFees();
+          } else {
+            alert(data.error || 'Payment failed!');
+          }
+        } catch (error) {
+          alert('Error processing payment! Please try again.');
+        }
+      }
+    }
+
+    function showModal(modalId) {
+      document.getElementById(modalId).style.display = 'flex';
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+
+    function previewImage(input) {
+      const preview = document.getElementById('profilePhotoPreview');
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          preview.src = e.target.result;
+          preview.style.display = 'block';
+        }
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>

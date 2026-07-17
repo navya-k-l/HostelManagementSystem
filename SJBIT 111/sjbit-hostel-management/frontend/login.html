@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | SJBIT Hostel Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="logo">
+      <img src="image.png" alt="SJBIT Logo">
+      <h1>SJB INSTITUTE OF TECHNOLOGY</h1>
+    </div>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="#">Hostel Info</a>
+      <a href="#">Facilities</a>
+      <a href="#">Rules</a>
+      <a href="#">Contact</a>
+    </nav>
+  </header>
+
+  <!-- ===== LOGIN SECTION ===== -->
+  <section class="form-section">
+    <div class="form-container">
+      <h2>Hostel Portal Login</h2>
+      <form id="loginForm">
+        <label for="role">Select Role:</label>
+        <select id="role" required>
+          <option value="">-- Choose Role --</option>
+          <option value="student">Student</option>
+          <option value="warden">Warden</option>
+          <option value="admin">Admin</option>
+        </select>
+
+        <label for="username">Username:</label>
+        <input type="text" id="username" placeholder="Enter username" required>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" placeholder="Enter password" required>
+
+        <button type="submit" class="btn">Login</button>
+
+        <p class="redirect">Don’t have an account? <a href="register.html">Register here</a></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-content">
+      <p><strong>SJB Institute of Technology</strong> | Kengeri, Bengaluru - 560060</p>
+      <p>© 2025 SJBIT Hostel Management Portal. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
